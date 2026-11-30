@@ -1,8 +1,8 @@
-# <Nama Ide> · ALP Database Group <nama-group>
+# wondr Rekber · ALP Database Group <nama-group>
 
-Ide: `<nama ide>` · Tema: `Perbankan | E-commerce | Logistik | Others` · Awalan tabel: `<AWALAN>_` · Anggota: `<nama panggilan, peran>`
+Ide: `wondr Rekber (rekening bersama di wondr by BNI)` · Tema: `E-commerce` · Awalan tabel: `RKB_` · Anggota: `Muhammad Makinul Iman, Fikri Baswara A, Jeremy Raymond, Firda Ayu`
 
-Repo ini berisi database ALP group dari sesi 21-23, dipresentasikan di akhir sesi 24, lalu diserahkan ke pengajar backend (Node.js/Express). Titik awalnya folder starter ide dari instruktur (`docs/product-brief.md`, `docs/erd.drawio.png`, `docs/data-dictionary.md`). Semua data simulasi: kode bertanda `SIM`, email `example.com`, tanpa data nasabah atau data internal bank.
+Repo ini berisi database ALP group dari sesi 21-23, dipresentasikan di akhir sesi 24, lalu diserahkan ke pengajar backend (Node.js/Express). Titik awalnya folder starter ide dari instruktur (`docs/product-brief.md`, `docs/erd.drawio.png`, `docs/data-dictionary.md`). Semua data simulasi: email `example.com`, tanpa data nasabah atau data internal bank.
 
 Isi setiap bagian bertanda `TODO`. Hapus baris petunjuk (`> ...`) setelah bagian terisi.
 
@@ -36,34 +36,38 @@ flowchart LR
 
 ## Masalah dan pengguna
 
-> TODO sesi 21: ringkas dari `docs/product-brief.md` (masalah, pengguna, produk BNI), lalu sesuaikan dengan keputusan group. Instruksi ALP: ide terintegrasi dengan produk BNI yang sudah ada, atau menjadi lini bisnis baru BNI.
-
-**Ide:** TODO
+**Ide:** Jual-beli online (media sosial, marketplace kecil) rawan penipuan: pembeli takut transfer duluan, penjual takut kirim duluan. wondr Rekber adalah rekening bersama di dalam wondr by BNI. Pembeli membayar lewat BNI Virtual Account, dana ditahan BNI sampai barang diterima, lalu dicairkan ke rekening BNI penjual. Sengketa diputus admin BNI.
 
 | Posisi ide | Isi |
 | --- | --- |
-| Jenis ide | `Integrasi produk BNI yang sudah ada` atau `Lini bisnis baru BNI` |
-| Produk BNI yang dikaitkan | TODO (mis. wondr by BNI, wondr Merchant, BNIdirect bisnis, BNI Virtual Account, BNI Xpora) |
-| Titik integrasi di database | TODO (tabel dan kolom yang mewakili integrasi, mis. `<AWALAN>_PAYMENTS.method`) |
+| Jenis ide | `Integrasi produk BNI yang sudah ada` |
+| Produk BNI yang dikaitkan | wondr by BNI, BNI Virtual Account |
+| Titik integrasi di database | `RKB_PAYMENTS.va_number` (BNI VA), `RKB_APP_USERS.bni_account_no` dan `RKB_DISBURSEMENTS.dest_account_no` (rekening BNI tujuan pencairan) |
 
-Integrasi disimulasikan di database group dengan data `SIM`, tanpa API atau data nasabah sungguhan.
+Integrasi disimulasikan di database group dengan data contoh, tanpa API atau data nasabah sungguhan.
 
 | Pengguna | Kebutuhan |
 | --- | --- |
-| TODO | TODO |
+| Pembeli (`BUYER`) | Bayar dengan aman, uang kembali bila barang tidak sampai atau tidak sesuai |
+| Penjual (`SELLER`) | Kepastian pembeli sudah bayar sebelum kirim, dana cair otomatis ke rekening BNI |
+| Admin BNI (`ADMIN`) | Memutus sengketa berdasarkan bukti, memantau dana yang ditahan |
 
 ## Fitur MVP
 
-> TODO sesi 21: salin dari `docs/product-brief.md` bagian Fitur MVP, lalu sesuaikan dengan backlog CP1 group. Setiap tabel di ERD harus dipakai minimal satu fitur.
-
-1. Login dengan role `TODO`, `TODO`, `TODO`.
-2. TODO
+1. Login dengan role `BUYER`, `SELLER`, `ADMIN`.
+2. Penjual membuat link rekber (harga maksimal Rp50 juta, ongkir, biaya layanan).
+3. Pembeli membuka link dan membayar lewat BNI Virtual Account dengan batas waktu bayar.
+4. Dana masuk dicatat di buku besar escrow (`HOLD`).
+5. Penjual mengisi kurir dan nomor resi sebelum batas waktu kirim.
+6. Pembeli konfirmasi terima (atau auto-release), dana cair ke rekening BNI penjual (`RELEASE` + `FEE`).
+7. Pembeli mengajukan sengketa dengan bukti; admin memutuskan `RELEASE` atau `REFUND`.
+8. Riwayat perubahan status transaksi (audit log).
 
 ## Cara menjalankan
 
 1. Pastikan container `oracle-alp` jalan (`docker ps` menunjukkan `(healthy)`).
 2. Buka `db/00-run-all.sql` di VS Code, pasang koneksi `ALP_DEV @ FREEPDB1`, tekan **F5**.
-3. Hasil akhir: `TODO` (salin tabel jumlah baris dari output 00-run-all.sql).
+3. Hasil akhir (data contoh, sebelum test data sesi 23): `RKB_APP_USERS` 6 · `RKB_TRANSACTIONS` 7 · `RKB_PAYMENTS` 6 · `RKB_SHIPMENTS` 4 · `RKB_ESCROW_LEDGER` 10 · `RKB_DISBURSEMENTS` 3 · `RKB_DISPUTES` 3 · `RKB_DISPUTE_EVIDENCE` 4 · `RKB_AUDIT_LOGS` 29.
 4. Test aturan data: `db/03-test-invalid.sql`, **F5**. Semua perintah harus ditolak.
 5. Test transaksi: `db/06-transaksi.sql`, **F5**.
 
@@ -101,50 +105,77 @@ flowchart TB
 
 ## ERD
 
-> TODO sesi 21: gambar di bawah adalah `docs/erd.drawio.png`. Timpa dengan ERD starter dari folder ide, buka di VS Code (editor Draw.io), sesuaikan dengan fitur MVP group, simpan. Setiap perubahan dari starter dicatat di `docs/starter-changes.md`.
-
 ![ERD](docs/erd.drawio.png)
 
-> TODO sesi 21: satu baris per relasi, dengan arti bisnisnya.
+Perubahan dari starter: [docs/starter-changes.md](docs/starter-changes.md). Detail kolom: [docs/data-dictionary.md](docs/data-dictionary.md).
 
 | Relasi | Arti |
 | --- | --- |
-| `<TABEL_PARENT> 1:N <TABEL_CHILD>` | TODO |
+| `RKB_APP_USERS 1:N RKB_TRANSACTIONS` (`seller_id`) | Satu penjual bisa membuat banyak link rekber |
+| `RKB_APP_USERS 0..1:N RKB_TRANSACTIONS` (`buyer_id`) | Satu pembeli bisa punya banyak transaksi; pembeli kosong sampai link dibuka |
+| `RKB_TRANSACTIONS 1:N RKB_PAYMENTS` | Satu transaksi bisa punya beberapa VA bila VA sebelumnya kedaluwarsa |
+| `RKB_TRANSACTIONS 1:N RKB_ESCROW_LEDGER` | Setiap pergerakan dana (HOLD, RELEASE, REFUND, FEE) dicatat per transaksi |
+| `RKB_TRANSACTIONS 1:0..1 RKB_SHIPMENTS` | Satu transaksi dikirim sekali dengan satu resi |
+| `RKB_TRANSACTIONS 1:0..1 RKB_DISBURSEMENTS` | Satu transaksi berakhir dengan satu pencairan: payout ke penjual atau refund ke pembeli |
+| `RKB_APP_USERS 1:N RKB_DISBURSEMENTS` (`recipient_id`) | Satu pengguna bisa menerima banyak pencairan |
+| `RKB_TRANSACTIONS 1:0..1 RKB_DISPUTES` | Satu transaksi paling banyak punya satu sengketa |
+| `RKB_APP_USERS 1:N RKB_DISPUTES` (`opened_by`, `resolved_by`) | Pembeli/penjual membuka sengketa, admin menyelesaikannya |
+| `RKB_DISPUTES 1:N RKB_DISPUTE_EVIDENCE` | Satu sengketa bisa punya banyak file bukti |
+| `RKB_APP_USERS 1:N RKB_DISPUTE_EVIDENCE` (`uploaded_by`) | Setiap bukti tercatat pengunggahnya |
+| `RKB_TRANSACTIONS 1:N RKB_AUDIT_LOGS` | Setiap perubahan status transaksi tercatat |
+| `RKB_APP_USERS 0..1:N RKB_AUDIT_LOGS` (`actor_id`) | Pelaku perubahan status; kosong bila dilakukan SYSTEM (mis. auto-release) |
 
 ## Aturan data penting
 
-> TODO sesi 22: minimal 3 aturan `CHECK`/`UNIQUE` yang bermakna bisnis.
-
 | Aturan | Constraint | Alasan bisnis |
 | --- | --- | --- |
-| TODO | `ck_<awalan>_...` | TODO |
+| Harga barang > 0 dan maksimal Rp50 juta | `ck_rkb_transactions_price` | Batas risiko escrow per transaksi untuk MVP |
+| Total = harga + ongkir + biaya layanan | `ck_rkb_transactions_total` | Nominal VA harus sama dengan yang ditahan escrow |
+| Penjual tidak boleh menjadi pembeli transaksinya sendiri | `ck_rkb_transactions_buyer` | Mencegah transaksi fiktif untuk memutar dana |
+| Satu email / nomor HP untuk satu akun | `uq_rkb_app_users_email`, `uq_rkb_app_users_phone` | Login unik dan mencegah akun ganda |
+| Satu transaksi paling banyak satu resi, satu sengketa, satu pencairan | `uq_rkb_shipments_trx`, `uq_rkb_disputes_trx`, `uq_rkb_disbursements_trx` | Dana tidak boleh cair dua kali |
+| Sengketa `RESOLVED` wajib punya keputusan `RELEASE`/`REFUND` | `ck_rkb_disputes_resolved` | Admin tidak boleh menutup sengketa tanpa keputusan dana |
+| Status pembayaran `PAID` wajib punya `paid_at` | `ck_rkb_payments_paid_at` | Bukti waktu pembayaran untuk rekonsiliasi VA |
 
 ## Peta fitur → tabel → query
 
-> TODO sesi 23: satu baris per fitur MVP. Kolom terakhir = endpoint yang nanti dibangun di sesi backend.
-
 | Fitur MVP | Tabel | Query / pola | Endpoint usulan |
 | --- | --- | --- | --- |
-| Login + role | `<AWALAN>_APP_USERS` | `SELECT ... WHERE username = :u` | `POST /auth/login` |
-| TODO | TODO | TODO | TODO |
+| 1. Login + role | `RKB_APP_USERS` | `SELECT user_id, password_hash, role FROM rkb_app_users WHERE email = :email` | `POST /auth/login` |
+| 2. Penjual buat link rekber | `RKB_TRANSACTIONS`, `RKB_AUDIT_LOGS` | `INSERT INTO rkb_transactions (...)` + `INSERT INTO rkb_audit_logs (...)` | `POST /transactions` |
+| 3. Pembeli buka link + bayar VA | `RKB_TRANSACTIONS`, `RKB_PAYMENTS` | `SELECT ... WHERE link_code = :code`; `INSERT INTO rkb_payments (...)`; callback: `UPDATE rkb_payments SET status = 'PAID' WHERE va_number = :va` | `GET /transactions/:code`, `POST /transactions/:code/pay`, `POST /payments/callback` |
+| 4. Dana ditahan escrow | `RKB_ESCROW_LEDGER` | `INSERT ... entry_type = 'HOLD'` di transaksi yang sama dengan callback | (bagian dari callback) |
+| 5. Penjual input resi | `RKB_SHIPMENTS`, `RKB_TRANSACTIONS` | `db/06-transaksi.sql` skenario A | `POST /transactions/:id/shipment` |
+| 6. Konfirmasi terima / auto-release + pencairan | `RKB_TRANSACTIONS`, `RKB_ESCROW_LEDGER`, `RKB_DISBURSEMENTS` | `UPDATE status = 'COMPLETED'` + ledger `RELEASE`/`FEE` + `INSERT rkb_disbursements` | `POST /transactions/:id/confirm` (job auto-release) |
+| 7. Sengketa + bukti + putusan admin | `RKB_DISPUTES`, `RKB_DISPUTE_EVIDENCE` | `INSERT rkb_disputes`; `INSERT rkb_dispute_evidence`; `UPDATE rkb_disputes SET status = 'RESOLVED'` | `POST /transactions/:id/disputes`, `POST /disputes/:id/evidence`, `PATCH /admin/disputes/:id` |
+| 8. Riwayat status | `RKB_AUDIT_LOGS` | `SELECT ... WHERE trx_id = :id ORDER BY created_at` | `GET /transactions/:id/history` |
+| Transaksi Saya (penjual) | `RKB_TRANSACTIONS` | `rkb_query_utama` (`seller_id = :id` + rentang bulan, index `rkb_idx_trx_seller_created`) | `GET /sellers/me/transactions?month=2026-03` |
+| Dashboard admin | `RKB_APP_USERS`, `RKB_TRANSACTIONS` | `rkb_lap_ringkasan`, `rkb_lap_tanpa_pasangan`, `rkb_cek_validasi` | `GET /admin/dashboard` |
 
 ## Laporan untuk dashboard
 
-> TODO sesi 23: tempel hasil `SELECT * FROM <awalan>_lap_ringkasan` (ringkas), lalu hasil tiga view lain.
+> TODO: hasil di bawah adalah hasil yang diharapkan dari data contoh. Cocokkan dengan output `05-laporan.sql` di database.
+
+`SELECT * FROM rkb_lap_ringkasan`:
+
+| Penjual | Jumlah transaksi | Selesai | Sengketa | Dana ditahan | Nilai selesai |
+| --- | --- | --- | --- | --- | --- |
+| Dewi Anggraini | 3 | 1 | 1 | 0 | 7.500.000 |
+| Eko Prasetyo | 4 | 1 | 1 | 5.392.500 | 150.000 |
 
 | View | Hasil |
 | --- | --- |
-| `<AWALAN>_LAP_TANPA_PASANGAN` | TODO |
-| `<AWALAN>_CEK_VALIDASI` | 0 baris |
-| `<AWALAN>_QUERY_UTAMA` | TODO |
+| `RKB_LAP_TANPA_PASANGAN` | 1 baris: Gita Permata (penjual tanpa transaksi) |
+| `RKB_CEK_VALIDASI` | 0 baris |
+| `RKB_QUERY_UTAMA` | 4 baris: RKB-0002, RKB-0004, RKB-0006, RKB-0007 (Eko Prasetyo, Maret 2026) |
 
 ## Pertanyaan bisnis
 
-> TODO sesi 23: tiga pertanyaan yang dijawab view atau query group.
-
 | Pertanyaan | Dijawab oleh |
 | --- | --- |
-| TODO | TODO |
+| Berapa dana yang sedang ditahan escrow per penjual, dan berapa transaksi yang berakhir sengketa? | `rkb_lap_ringkasan` |
+| Penjual mana yang sudah mendaftar tapi belum pernah memakai rekber? | `rkb_lap_tanpa_pasangan` |
+| Adakah transaksi yang dananya tidak cocok antara VA, buku besar escrow, dan pencairan? | `rkb_cek_validasi` (harus 0 baris) |
 
 ## Bukti cek
 
@@ -162,7 +193,7 @@ flowchart TB
 
 1. Masalah, ide dan produk BNI yang dikaitkan, fitur MVP (30 detik).
 2. ERD: entity pusat, relasi, tabel user + role, perubahan dari starter beserta alasannya, satu aturan data penting.
-3. Demo: `00-run-all.sql`, satu perintah dari `03-test-invalid.sql`, view `<awalan>_lap_ringkasan`.
+3. Demo: `00-run-all.sql`, satu perintah dari `03-test-invalid.sql`, view `rkb_lap_ringkasan`.
 4. Peta fitur: 2-3 endpoint pertama.
 
 ## Checklist sebelum presentasi
@@ -171,7 +202,7 @@ flowchart TB
 - [ ] ERD punya tabel user + role; ERD dan data dictionary sama dengan tabel di database.
 - [ ] Bagian "Perubahan dari starter" di `docs/starter-changes.md` terisi.
 - [ ] `03-test-invalid.sql` minimal 3 perintah ditolak, kode ORA dicatat di komentar.
-- [ ] Empat view Lab 23 ada; `<awalan>_cek_validasi` 0 baris.
+- [ ] Empat view Lab 23 ada; `rkb_cek_validasi` 0 baris.
 - [ ] Bagian "Bukti cek" terisi.
 - [ ] Posisi ide terhadap produk BNI terisi dan titik integrasinya ada di ERD.
 - [ ] Semua bagian `TODO` di README terisi.

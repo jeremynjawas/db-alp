@@ -2,7 +2,7 @@
 -- Tabel transaksi utama group minimal 5.000 baris (disarankan 50.000) dengan penanda UJI.
 -- PENTING: sebar ke banyak parent test (±500 akun/pembeli/kurir untuk test). Hasil test contoh: 6.000 baris di 10 parent
 -- membuat optimizer tetap memilih full scan sehingga index tidak terpakai; 50.000 baris di 500 parent -> INDEX RANGE SCAN.
--- Pakai parent test terpisah (kode UJI) supaya laporan data SIM tidak berubah. Semua constraint tetap berlaku.
+-- Pakai parent test terpisah (kode UJI) supaya laporan data contoh tidak berubah. Semua constraint tetap berlaku.
 
 -- 1. Parent test
 -- INSERT INTO <awalan>_<tabel_parent> (<kode>, ...)
