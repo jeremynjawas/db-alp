@@ -12,7 +12,7 @@ SELECT u.user_id,
        SUM(CASE WHEN t.status = 'COMPLETED' THEN t.price ELSE 0 END)                 AS nilai_barang_selesai,
        SUM(CASE WHEN t.status IN ('PAID', 'SHIPPED', 'DISPUTED') THEN t.total_amount ELSE 0 END) AS dana_ditahan,
        SUM(CASE WHEN t.status = 'COMPLETED' THEN t.service_fee ELSE 0 END)           AS pendapatan_fee
-FROM rkb_users u
+FROM rkb_app_users u
 JOIN rkb_transactions t ON t.seller_id = u.user_id
 LEFT JOIN rkb_disputes d ON d.trx_id = t.trx_id
 WHERE t.link_code NOT LIKE 'UJI-%'
@@ -30,8 +30,8 @@ SELECT t.trx_id,
        t.ship_deadline_at,
        CASE WHEN t.ship_deadline_at < SYSTIMESTAMP THEN 'LEWAT TENGGAT - SIAP REFUND' ELSE 'MASIH DALAM TENGGAT' END AS status_tenggat
 FROM rkb_transactions t
-JOIN rkb_users pj ON pj.user_id = t.seller_id
-JOIN rkb_users pb ON pb.user_id = t.buyer_id
+JOIN rkb_app_users pj ON pj.user_id = t.seller_id
+JOIN rkb_app_users pb ON pb.user_id = t.buyer_id
 LEFT JOIN rkb_shipments s ON s.trx_id = t.trx_id
 WHERE t.status = 'PAID'
   AND s.shipment_id IS NULL
@@ -43,8 +43,8 @@ CREATE OR REPLACE VIEW rkb_cek_validasi AS
 SELECT 'ROLE_TIDAK_SESUAI' AS aturan, t.trx_id, t.link_code,
        'seller role ' || s.role || ', buyer role ' || NVL(b.role, '-') AS keterangan
 FROM rkb_transactions t
-JOIN rkb_users s ON s.user_id = t.seller_id
-LEFT JOIN rkb_users b ON b.user_id = t.buyer_id
+JOIN rkb_app_users s ON s.user_id = t.seller_id
+LEFT JOIN rkb_app_users b ON b.user_id = t.buyer_id
 WHERE s.role <> 'SELLER' OR b.role <> 'BUYER'
 UNION ALL
 -- b. Nominal VA yang dibayar harus sama dengan total transaksi
@@ -100,7 +100,7 @@ SELECT 'KOMPLAIN_AKTOR_SALAH', t.trx_id, t.link_code,
        'opened_by ' || dp.opened_by || ', resolved_by ' || NVL(TO_CHAR(dp.resolved_by), '-')
 FROM rkb_disputes dp
 JOIN rkb_transactions t ON t.trx_id = dp.trx_id
-LEFT JOIN rkb_users a ON a.user_id = dp.resolved_by
+LEFT JOIN rkb_app_users a ON a.user_id = dp.resolved_by
 WHERE dp.opened_by NOT IN (t.seller_id, t.buyer_id)
    OR (dp.resolved_by IS NOT NULL AND a.role <> 'ADMIN')
 UNION ALL

@@ -11,7 +11,7 @@
 @@07-index.sql
 
 -- Ringkasan jumlah baris tiap tabel ALP group (SIM + UJI)
-SELECT 'RKB_USERS' AS tabel, COUNT(*) AS jumlah FROM rkb_users
+SELECT 'RKB_APP_USERS' AS tabel, COUNT(*) AS jumlah FROM rkb_app_users
 UNION ALL SELECT 'RKB_TRANSACTIONS', COUNT(*) FROM rkb_transactions
 UNION ALL SELECT 'RKB_PAYMENTS', COUNT(*) FROM rkb_payments
 UNION ALL SELECT 'RKB_SHIPMENTS', COUNT(*) FROM rkb_shipments

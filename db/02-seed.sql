@@ -17,17 +17,17 @@
 --   0009 COMPLETED        kamera, komplain diputus RELEASE ke penjual
 
 -- 1. Pengguna (1 admin, 2 penjual, 3 pembeli)
-INSERT INTO rkb_users (full_name, email, phone, password_hash, role, bni_account_no, is_merchant, created_at)
+INSERT INTO rkb_app_users (full_name, email, phone, password_hash, role, bni_account_no, is_merchant, created_at)
 VALUES ('Admin Rekber SIM', 'admin.sim@example.com', '081100000001', 'HASH-SIMULASI-BUKAN-PASSWORD', 'ADMIN', NULL, 0, TIMESTAMP '2026-02-01 08:00:00');
-INSERT INTO rkb_users (full_name, email, phone, password_hash, role, bni_account_no, is_merchant, created_at)
+INSERT INTO rkb_app_users (full_name, email, phone, password_hash, role, bni_account_no, is_merchant, created_at)
 VALUES ('Toko Batik Sekar SIM', 'batik.sekar.sim@example.com', '081100000002', 'HASH-SIMULASI-BUKAN-PASSWORD', 'SELLER', 'SIM1900000002', 1, TIMESTAMP '2026-02-03 09:00:00');
-INSERT INTO rkb_users (full_name, email, phone, password_hash, role, bni_account_no, is_merchant, created_at)
+INSERT INTO rkb_app_users (full_name, email, phone, password_hash, role, bni_account_no, is_merchant, created_at)
 VALUES ('Rudi Gadget Bekas SIM', 'gadget.rudi.sim@example.com', '081100000003', 'HASH-SIMULASI-BUKAN-PASSWORD', 'SELLER', 'SIM1900000003', 0, TIMESTAMP '2026-02-05 10:00:00');
-INSERT INTO rkb_users (full_name, email, phone, password_hash, role, bni_account_no, is_merchant, created_at)
+INSERT INTO rkb_app_users (full_name, email, phone, password_hash, role, bni_account_no, is_merchant, created_at)
 VALUES ('Andi Pratama SIM', 'andi.sim@example.com', '081100000004', 'HASH-SIMULASI-BUKAN-PASSWORD', 'BUYER', 'SIM1900000004', 0, TIMESTAMP '2026-02-10 11:00:00');
-INSERT INTO rkb_users (full_name, email, phone, password_hash, role, bni_account_no, is_merchant, created_at)
+INSERT INTO rkb_app_users (full_name, email, phone, password_hash, role, bni_account_no, is_merchant, created_at)
 VALUES ('Sari Wulandari SIM', 'sari.sim@example.com', '081100000005', 'HASH-SIMULASI-BUKAN-PASSWORD', 'BUYER', 'SIM1900000005', 0, TIMESTAMP '2026-02-12 12:00:00');
-INSERT INTO rkb_users (full_name, email, phone, password_hash, role, bni_account_no, is_merchant, created_at)
+INSERT INTO rkb_app_users (full_name, email, phone, password_hash, role, bni_account_no, is_merchant, created_at)
 VALUES ('Budi Santoso SIM', 'budi.sim@example.com', '081100000006', 'HASH-SIMULASI-BUKAN-PASSWORD', 'BUYER', 'SIM1900000006', 0, TIMESTAMP '2026-02-15 13:00:00');
 
 -- 2. Transaksi rekber. Aturan tenggat: bayar 24 jam setelah diklaim, kirim 3 hari setelah dibayar,
@@ -36,8 +36,8 @@ INSERT INTO rkb_transactions (link_code, seller_id, buyer_id, item_name, item_de
   price, shipping_fee, service_fee, total_amount, status,
   payment_expires_at, ship_deadline_at, auto_release_at, paid_at, shipped_at, closed_at, created_at, updated_at)
 VALUES ('RKB-SIM-0001',
-  (SELECT user_id FROM rkb_users WHERE email = 'batik.sekar.sim@example.com'),
-  (SELECT user_id FROM rkb_users WHERE email = 'andi.sim@example.com'),
+  (SELECT user_id FROM rkb_app_users WHERE email = 'batik.sekar.sim@example.com'),
+  (SELECT user_id FROM rkb_app_users WHERE email = 'andi.sim@example.com'),
   'Kain batik tulis motif parang', 'Kain batik tulis 2 x 1,15 m, pewarna alami', 'https://example.com/sim/item/0001.jpg',
   350000, 20000, 5000, 375000, 'COMPLETED',
   TIMESTAMP '2026-03-03 09:20:00', TIMESTAMP '2026-03-05 10:15:00', TIMESTAMP '2026-03-10 14:00:00',
@@ -48,8 +48,8 @@ INSERT INTO rkb_transactions (link_code, seller_id, buyer_id, item_name, item_de
   price, shipping_fee, service_fee, total_amount, status,
   payment_expires_at, ship_deadline_at, auto_release_at, paid_at, shipped_at, closed_at, created_at, updated_at)
 VALUES ('RKB-SIM-0002',
-  (SELECT user_id FROM rkb_users WHERE email = 'gadget.rudi.sim@example.com'),
-  (SELECT user_id FROM rkb_users WHERE email = 'sari.sim@example.com'),
+  (SELECT user_id FROM rkb_app_users WHERE email = 'gadget.rudi.sim@example.com'),
+  (SELECT user_id FROM rkb_app_users WHERE email = 'sari.sim@example.com'),
   'HP Android bekas 128 GB', 'Pemakaian 1 tahun, fullset, baterai 89%', 'https://example.com/sim/item/0002.jpg',
   2500000, 25000, 10000, 2535000, 'SHIPPED',
   TIMESTAMP '2026-03-05 08:20:00', TIMESTAMP '2026-03-07 09:30:00', TIMESTAMP '2026-03-12 11:00:00',
@@ -60,8 +60,8 @@ INSERT INTO rkb_transactions (link_code, seller_id, buyer_id, item_name, item_de
   price, shipping_fee, service_fee, total_amount, status,
   payment_expires_at, ship_deadline_at, auto_release_at, paid_at, shipped_at, closed_at, created_at, updated_at)
 VALUES ('RKB-SIM-0003',
-  (SELECT user_id FROM rkb_users WHERE email = 'batik.sekar.sim@example.com'),
-  (SELECT user_id FROM rkb_users WHERE email = 'budi.sim@example.com'),
+  (SELECT user_id FROM rkb_app_users WHERE email = 'batik.sekar.sim@example.com'),
+  (SELECT user_id FROM rkb_app_users WHERE email = 'budi.sim@example.com'),
   'Kemeja batik pria lengan panjang', 'Ukuran L, katun primisima', 'https://example.com/sim/item/0003.jpg',
   200000, 15000, 5000, 220000, 'PAID',
   TIMESTAMP '2026-03-07 13:20:00', TIMESTAMP '2026-03-09 14:00:00', NULL,
@@ -72,8 +72,8 @@ INSERT INTO rkb_transactions (link_code, seller_id, buyer_id, item_name, item_de
   price, shipping_fee, service_fee, total_amount, status,
   payment_expires_at, ship_deadline_at, auto_release_at, paid_at, shipped_at, closed_at, created_at, updated_at)
 VALUES ('RKB-SIM-0004',
-  (SELECT user_id FROM rkb_users WHERE email = 'gadget.rudi.sim@example.com'),
-  (SELECT user_id FROM rkb_users WHERE email = 'andi.sim@example.com'),
+  (SELECT user_id FROM rkb_app_users WHERE email = 'gadget.rudi.sim@example.com'),
+  (SELECT user_id FROM rkb_app_users WHERE email = 'andi.sim@example.com'),
   'Laptop bekas 14 inci', 'RAM 16 GB, SSD 512 GB, ada lecet halus', 'https://example.com/sim/item/0004.jpg',
   7500000, 50000, 15000, 7565000, 'WAITING_PAYMENT',
   TIMESTAMP '2026-03-09 10:20:00', NULL, NULL,
@@ -84,7 +84,7 @@ INSERT INTO rkb_transactions (link_code, seller_id, buyer_id, item_name, item_de
   price, shipping_fee, service_fee, total_amount, status,
   payment_expires_at, ship_deadline_at, auto_release_at, paid_at, shipped_at, closed_at, created_at, updated_at)
 VALUES ('RKB-SIM-0005',
-  (SELECT user_id FROM rkb_users WHERE email = 'batik.sekar.sim@example.com'),
+  (SELECT user_id FROM rkb_app_users WHERE email = 'batik.sekar.sim@example.com'),
   NULL,
   'Selendang batik sutra', 'Selendang 2 m, motif kawung', 'https://example.com/sim/item/0005.jpg',
   150000, 15000, 5000, 170000, 'CREATED',
@@ -96,8 +96,8 @@ INSERT INTO rkb_transactions (link_code, seller_id, buyer_id, item_name, item_de
   price, shipping_fee, service_fee, total_amount, status,
   payment_expires_at, ship_deadline_at, auto_release_at, paid_at, shipped_at, closed_at, created_at, updated_at)
 VALUES ('RKB-SIM-0006',
-  (SELECT user_id FROM rkb_users WHERE email = 'gadget.rudi.sim@example.com'),
-  (SELECT user_id FROM rkb_users WHERE email = 'budi.sim@example.com'),
+  (SELECT user_id FROM rkb_app_users WHERE email = 'gadget.rudi.sim@example.com'),
+  (SELECT user_id FROM rkb_app_users WHERE email = 'budi.sim@example.com'),
   'Headphone bluetooth bekas', 'Noise cancelling, kotak masih ada', 'https://example.com/sim/item/0006.jpg',
   900000, 20000, 5000, 925000, 'REFUNDED',
   TIMESTAMP '2026-03-11 09:20:00', TIMESTAMP '2026-03-13 10:00:00', TIMESTAMP '2026-03-18 10:00:00',
@@ -108,8 +108,8 @@ INSERT INTO rkb_transactions (link_code, seller_id, buyer_id, item_name, item_de
   price, shipping_fee, service_fee, total_amount, status,
   payment_expires_at, ship_deadline_at, auto_release_at, paid_at, shipped_at, closed_at, created_at, updated_at)
 VALUES ('RKB-SIM-0007',
-  (SELECT user_id FROM rkb_users WHERE email = 'batik.sekar.sim@example.com'),
-  (SELECT user_id FROM rkb_users WHERE email = 'sari.sim@example.com'),
+  (SELECT user_id FROM rkb_app_users WHERE email = 'batik.sekar.sim@example.com'),
+  (SELECT user_id FROM rkb_app_users WHERE email = 'sari.sim@example.com'),
   'Tas anyaman pandan', 'Tas jinjing 35 x 25 cm, warna natural', 'https://example.com/sim/item/0007.jpg',
   450000, 20000, 5000, 475000, 'DISPUTED',
   TIMESTAMP '2026-03-13 10:20:00', TIMESTAMP '2026-03-15 11:00:00', TIMESTAMP '2026-03-20 09:00:00',
@@ -120,8 +120,8 @@ INSERT INTO rkb_transactions (link_code, seller_id, buyer_id, item_name, item_de
   price, shipping_fee, service_fee, total_amount, status,
   payment_expires_at, ship_deadline_at, auto_release_at, paid_at, shipped_at, closed_at, created_at, updated_at)
 VALUES ('RKB-SIM-0008',
-  (SELECT user_id FROM rkb_users WHERE email = 'gadget.rudi.sim@example.com'),
-  (SELECT user_id FROM rkb_users WHERE email = 'sari.sim@example.com'),
+  (SELECT user_id FROM rkb_app_users WHERE email = 'gadget.rudi.sim@example.com'),
+  (SELECT user_id FROM rkb_app_users WHERE email = 'sari.sim@example.com'),
   'Smartwatch bekas', 'Strap ganti baru, layar mulus', 'https://example.com/sim/item/0008.jpg',
   1200000, 20000, 5000, 1225000, 'EXPIRED',
   TIMESTAMP '2026-03-15 10:20:00', NULL, NULL,
@@ -132,8 +132,8 @@ INSERT INTO rkb_transactions (link_code, seller_id, buyer_id, item_name, item_de
   price, shipping_fee, service_fee, total_amount, status,
   payment_expires_at, ship_deadline_at, auto_release_at, paid_at, shipped_at, closed_at, created_at, updated_at)
 VALUES ('RKB-SIM-0009',
-  (SELECT user_id FROM rkb_users WHERE email = 'gadget.rudi.sim@example.com'),
-  (SELECT user_id FROM rkb_users WHERE email = 'andi.sim@example.com'),
+  (SELECT user_id FROM rkb_app_users WHERE email = 'gadget.rudi.sim@example.com'),
+  (SELECT user_id FROM rkb_app_users WHERE email = 'andi.sim@example.com'),
   'Kamera mirrorless bekas', 'Body + lensa kit, shutter count 8.000', 'https://example.com/sim/item/0009.jpg',
   3200000, 30000, 10000, 3240000, 'COMPLETED',
   TIMESTAMP '2026-03-17 08:20:00', TIMESTAMP '2026-03-19 09:00:00', TIMESTAMP '2026-03-24 10:00:00',
@@ -174,7 +174,7 @@ JOIN rkb_transactions t ON t.link_code = s.link_code;
 INSERT INTO rkb_disputes (trx_id, opened_by, reason, description, status, resolution, resolved_by, admin_note, created_at, resolved_at)
 SELECT trx_id, buyer_id, 'DAMAGED',
        'Headphone diterima dengan earcup kiri pecah dan tidak mau menyala.',
-       'RESOLVED', 'REFUND', (SELECT user_id FROM rkb_users WHERE email = 'admin.sim@example.com'),
+       'RESOLVED', 'REFUND', (SELECT user_id FROM rkb_app_users WHERE email = 'admin.sim@example.com'),
        'Foto unboxing pembeli menunjukkan kerusakan sejak paket dibuka. Dana dikembalikan.',
        TIMESTAMP '2026-03-13 09:00:00', TIMESTAMP '2026-03-15 11:00:00'
 FROM rkb_transactions WHERE link_code = 'RKB-SIM-0006';
@@ -188,7 +188,7 @@ FROM rkb_transactions WHERE link_code = 'RKB-SIM-0007';
 INSERT INTO rkb_disputes (trx_id, opened_by, reason, description, status, resolution, resolved_by, admin_note, created_at, resolved_at)
 SELECT trx_id, buyer_id, 'NOT_AS_DESCRIBED',
        'Shutter count kamera lebih tinggi dari yang tertulis.',
-       'RESOLVED', 'RELEASE', (SELECT user_id FROM rkb_users WHERE email = 'admin.sim@example.com'),
+       'RESOLVED', 'RELEASE', (SELECT user_id FROM rkb_app_users WHERE email = 'admin.sim@example.com'),
        'Foto penjual sebelum kirim menunjukkan shutter count sesuai deskripsi. Dana dilepas ke penjual.',
        TIMESTAMP '2026-03-19 12:00:00', TIMESTAMP '2026-03-21 15:00:00'
 FROM rkb_transactions WHERE link_code = 'RKB-SIM-0009';
@@ -237,7 +237,7 @@ SELECT t.trx_id, u.user_id,
        CASE t.status WHEN 'COMPLETED' THEN t.price + t.shipping_fee ELSE t.total_amount END,
        u.bni_account_no, 'SUCCESS', t.closed_at + INTERVAL '5' MINUTE
 FROM rkb_transactions t
-JOIN rkb_users u ON u.user_id = CASE t.status WHEN 'COMPLETED' THEN t.seller_id ELSE t.buyer_id END
+JOIN rkb_app_users u ON u.user_id = CASE t.status WHEN 'COMPLETED' THEN t.seller_id ELSE t.buyer_id END
 WHERE t.link_code LIKE 'RKB-SIM-%' AND t.status IN ('COMPLETED', 'REFUNDED');
 
 -- 9. Audit log status, diturunkan dari timestamp transaksi dan komplain

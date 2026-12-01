@@ -5,7 +5,7 @@
 -- mengecualikan link_code 'UJI-%' untuk aturan yang butuh tabel child.
 
 -- 1. Parent test: 500 penjual + 500 pembeli
-INSERT INTO rkb_users (full_name, email, phone, password_hash, role, bni_account_no, is_merchant, created_at)
+INSERT INTO rkb_app_users (full_name, email, phone, password_hash, role, bni_account_no, is_merchant, created_at)
 SELECT 'Penjual UJI ' || LPAD(LEVEL, 4, '0'),
        'penjual.uji.' || LPAD(LEVEL, 4, '0') || '@example.com',
        '0898' || LPAD(LEVEL, 8, '0'),
@@ -15,7 +15,7 @@ SELECT 'Penjual UJI ' || LPAD(LEVEL, 4, '0'),
        TIMESTAMP '2024-12-01 08:00:00'
 FROM dual CONNECT BY LEVEL <= 500;
 
-INSERT INTO rkb_users (full_name, email, phone, password_hash, role, bni_account_no, is_merchant, created_at)
+INSERT INTO rkb_app_users (full_name, email, phone, password_hash, role, bni_account_no, is_merchant, created_at)
 SELECT 'Pembeli UJI ' || LPAD(LEVEL, 4, '0'),
        'pembeli.uji.' || LPAD(LEVEL, 4, '0') || '@example.com',
        '0899' || LPAD(LEVEL, 8, '0'),
@@ -57,15 +57,15 @@ FROM (
            + NUMTODSINTERVAL(MOD(n.lvl * 37, 455), 'DAY')
            + NUMTODSINTERVAL(MOD(n.lvl, 600), 'MINUTE') AS created_at
   FROM (SELECT LEVEL AS lvl FROM dual CONNECT BY LEVEL <= 50000) n
-  JOIN rkb_users s ON s.email = 'penjual.uji.' || LPAD(MOD(n.lvl, 500) + 1, 4, '0') || '@example.com'
-  JOIN rkb_users b ON b.email = 'pembeli.uji.' || LPAD(MOD(n.lvl * 7, 500) + 1, 4, '0') || '@example.com'
+  JOIN rkb_app_users s ON s.email = 'penjual.uji.' || LPAD(MOD(n.lvl, 500) + 1, 4, '0') || '@example.com'
+  JOIN rkb_app_users b ON b.email = 'pembeli.uji.' || LPAD(MOD(n.lvl * 7, 500) + 1, 4, '0') || '@example.com'
 ) g;
 
 COMMIT;
 
 -- 3. Statistik
 BEGIN
-  DBMS_STATS.GATHER_TABLE_STATS(USER, 'RKB_USERS');
+  DBMS_STATS.GATHER_TABLE_STATS(USER, 'RKB_APP_USERS');
   DBMS_STATS.GATHER_TABLE_STATS(USER, 'RKB_TRANSACTIONS');
 END;
 /

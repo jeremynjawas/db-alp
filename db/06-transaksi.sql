@@ -22,7 +22,7 @@ FROM rkb_transactions WHERE link_code = 'RKB-SIM-0002' AND status = 'SHIPPED';
 
 INSERT INTO rkb_disbursements (trx_id, recipient_id, type, amount, dest_account_no, status, disbursed_at)
 SELECT t.trx_id, t.seller_id, 'PAYOUT', t.price + t.shipping_fee, u.bni_account_no, 'SUCCESS', SYSTIMESTAMP
-FROM rkb_transactions t JOIN rkb_users u ON u.user_id = t.seller_id
+FROM rkb_transactions t JOIN rkb_app_users u ON u.user_id = t.seller_id
 WHERE t.link_code = 'RKB-SIM-0002' AND t.status = 'SHIPPED';
 
 INSERT INTO rkb_audit_logs (trx_id, actor_id, actor_type, from_status, to_status, note)
@@ -43,9 +43,9 @@ SELECT t.link_code, t.status, t.closed_at,
 FROM rkb_transactions t WHERE t.link_code = 'RKB-SIM-0002';
 
 
--- Skenario B: penjual kirim RKB-SIM-0003 tetapi memakai nomor resi yang sudah dipakai -> ROLLBACK
--- Perintah 1 (UPDATE status) berhasil, perintah 2 (INSERT resi) ditolak:
---   expected ORA-00001 unique constraint (uq_rkb_shipments_resi) violated
+-- Skenario B: penjual kirim RKB-SIM-0003 tetapi lupa mengisi nomor resi -> ROLLBACK
+-- Perintah 1 (UPDATE status) berhasil, perintah 2 (INSERT pengiriman) ditolak:
+--   expected ORA-01400 cannot insert NULL into RKB_SHIPMENTS.TRACKING_NO (NOT NULL)
 -- Tanpa ROLLBACK, transaksi akan berstatus SHIPPED tanpa resi (terdeteksi rkb_cek_validasi aturan DIKIRIM_TANPA_RESI).
 
 UPDATE rkb_transactions
@@ -53,10 +53,10 @@ SET status = 'SHIPPED', shipped_at = SYSTIMESTAMP,
     auto_release_at = SYSTIMESTAMP + INTERVAL '7' DAY, updated_at = SYSTIMESTAMP
 WHERE link_code = 'RKB-SIM-0003' AND status = 'PAID';
 
--- expected ORA-00001 (uq_rkb_shipments_resi): resi SIMJNE0001 sudah dipakai RKB-SIM-0001
+-- expected ORA-01400: tracking_no kosong
 -- (jangan taruh komentar sesudah ";" di baris yang sama: SQL*Plus/SQLcl tidak menjalankan perintahnya)
 INSERT INTO rkb_shipments (trx_id, courier, tracking_no)
-SELECT trx_id, 'JNE', 'SIMJNE0001'
+SELECT trx_id, 'JNE', NULL
 FROM rkb_transactions WHERE link_code = 'RKB-SIM-0003';
 
 ROLLBACK;
