@@ -67,7 +67,7 @@ Integrasi disimulasikan di database group dengan data contoh, tanpa API atau dat
 
 1. Pastikan container `oracle-alp` jalan (`docker ps` menunjukkan `(healthy)`).
 2. Buka `db/00-run-all.sql` di VS Code, pasang koneksi `ALP_DEV @ FREEPDB1`, tekan **F5**.
-3. Hasil akhir (data contoh, sebelum test data sesi 23): `RKB_APP_USERS` 6 · `RKB_TRANSACTIONS` 7 · `RKB_PAYMENTS` 6 · `RKB_SHIPMENTS` 4 · `RKB_ESCROW_LEDGER` 10 · `RKB_DISBURSEMENTS` 3 · `RKB_DISPUTES` 3 · `RKB_DISPUTE_EVIDENCE` 4 · `RKB_AUDIT_LOGS` 29.
+3. Hasil akhir: `RKB_APP_USERS` 506 (6 contoh + 500 penjual UJI) · `RKB_TRANSACTIONS` 50.007 (7 contoh + 50.000 UJI) · `RKB_PAYMENTS` 6 · `RKB_SHIPMENTS` 4 · `RKB_ESCROW_LEDGER` 10 · `RKB_DISBURSEMENTS` 3 · `RKB_DISPUTES` 3 · `RKB_DISPUTE_EVIDENCE` 4 · `RKB_AUDIT_LOGS` 29.
 4. Test aturan data: `db/03-test-invalid.sql`, **F5**. Semua perintah harus ditolak.
 5. Test transaksi: `db/06-transaksi.sql`, **F5**.
 
